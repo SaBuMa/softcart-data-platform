@@ -1,1 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
 
+# Downloaded sources (validation/validate.py) and extracted models
+.cache/
+sales_prediction.model/
+
+# Pipeline outputs, generated when the DAGs or notebooks run
+extracted_data.txt
+transformed_data.txt
+weblog.tar
+electronics.csv
+sales_data.sql
+sales_data.sql.tmp
+
+# Secrets: credentials live in environment variables, never in the repo
+.env
+.my.cnf
+
+# Notebooks / editors / OS
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+spark-warehouse/
+metastore_db/
+derby.log
