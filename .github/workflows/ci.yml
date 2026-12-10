@@ -1,1 +1,39 @@
+name: CI
 
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validation + tests (plain Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test tools
+        run: pip install -r requirements-dev.txt
+      - name: Independent validation (downloads the Stage 1-2 sources)
+        run: python validation/validate.py --require-network
+      - name: Unit tests (DAGs, incremental sync, parsers)
+        run: python -m pytest -v
+
+  spark:
+    name: Stage 6 on Spark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install PySpark
+        run: pip install -r requirements-spark.txt
+      - name: Spark tests (analytics + model load + 2023 forecast)
+        run: python -m pytest -v tests/test_stage6_spark.py
