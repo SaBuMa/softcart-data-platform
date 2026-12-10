@@ -1,0 +1,22 @@
+-- Stage 3b · Tasks 1-4: load the four CSVs (run with psql, from the folder holding the files)
+-- In this repo the files are in data/stage3/; FactSales is compressed: gunzip -k FactSales.csv.gz
+-- \copy reads the file on the CLIENT; server-side COPY would look on the server's own disk.
+-- Dimensions first, fact last. COPY is all-or-nothing; TRUNCATE first to make a reload idempotent.
+
+\copy public."DimDate"     FROM 'DimDate.csv'     CSV HEADER ENCODING 'UTF8'
+\copy public."DimCategory" FROM 'DimCategory.csv' CSV HEADER ENCODING 'UTF8'
+\copy public."DimCountry"  FROM 'DimCountry.csv'  CSV HEADER ENCODING 'UTF8'   -- starts with a BOM; HEADER skips it
+\copy public."FactSales"   FROM 'FactSales.csv'   CSV HEADER ENCODING 'UTF8'
+
+-- First 5 rows of each (the deliverables). Without ORDER BY, "first" is not guaranteed.
+SELECT * FROM "DimDate"     ORDER BY dateid     LIMIT 5;
+SELECT * FROM "DimCategory" ORDER BY categoryid LIMIT 5;
+SELECT * FROM "DimCountry"  ORDER BY countryid  LIMIT 5;
+SELECT * FROM "FactSales"   ORDER BY orderid    LIMIT 5;
+
+-- Reconciliation: predicted from the files before loading
+SELECT COUNT(*) FROM "DimDate";        -- 1096 (2019-01-01 to 2021-12-31)
+SELECT COUNT(*) FROM "DimCategory";    -- 5
+SELECT COUNT(*) FROM "DimCountry";     -- 56
+SELECT COUNT(*) FROM "FactSales";      -- 300000
+SELECT SUM(amount) FROM "FactSales";   -- 1201006258  (= awk -F',' 'NR > 1 { s += $5 } END { print s }' FactSales.csv)
